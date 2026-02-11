@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UML: Classes and Their Structure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: #cbd5e1;
+            /* Prevent text selection to deter simple copying */
+            user-select: none;
+        }
+
+        .uml-box {
+            border: 2px solid #475569;
+            background-color: #1e293b;
+            min-width: 200px;
+            width: 100%;
+            max-width: 280px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+            margin: 0 auto;
+        }
+
+        .uml-header {
+            border-bottom: 2px solid #475569;
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+            background-color: #334155;
+            color: #f8fafc;
+            font-size: 0.875rem;
+        }
+
+        .uml-section {
+            border-bottom: 1px solid #475569;
+            padding: 8px;
+            min-height: 40px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .uml-section:last-child {
+            border-bottom: none;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Message Box instead of alert */
+        #security-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ef4444;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="security-toast">Action not allowed on this site.</div>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-slate-900/80 backdrop-blur-lg border-b border-slate-700/50 px-4 sm:px-6 py-3 flex justify-between items-center">
+        <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+                <div class="bg-blue-600 p-1.5 rounded-lg shadow-lg shadow-blue-900/20">
+                    <i class="fas fa-project-diagram text-white text-sm"></i>
+                </div>
+                <span class="text-lg sm:text-xl font-bold tracking-tight text-white">UML Guide</span>
+            </div>
+            <span class="text-[10px] sm:text-xs font-semibold text-blue-400 mt-0.5 uppercase tracking-wider">Professor Amit Raval</span>
+        </div>
+        
+        <div class="hidden md:flex gap-6">
+            <a href="#intro" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition">Basics</a>
+            <a href="#names" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition">Structure</a>
+            <a href="#organization" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition">Organization</a>
+            <a href="#responsibilities" class="text-sm font-medium text-slate-300 hover:text-blue-400 transition">Responsibilities</a>
+        </div>
+
+        <button class="bg-blue-600 text-white px-3 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold hover:bg-blue-500 transition shadow-lg shadow-blue-900/40">
+            Contact
+        </button>
+    </nav>
+
+    <div class="sticky top-[60px] sm:top-[72px] z-40 w-full h-1 bg-slate-800">
+        <div id="progress-bar" class="h-full bg-blue-500 w-0 transition-all duration-150"></div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-12">
+        <aside class="hidden lg:block lg:col-span-1">
+            <div class="sticky top-32 space-y-2">
+                <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-4">Jump to Section</h3>
+                <a href="#names" class="block p-3 rounded-lg sidebar-item text-slate-400 hover:bg-slate-800/50 transition">1. Class Names</a>
+                <a href="#attributes" class="block p-3 rounded-lg sidebar-item text-slate-400 hover:bg-slate-800/50 transition">2. Attributes</a>
+                <a href="#operations" class="block p-3 rounded-lg sidebar-item text-slate-400 hover:bg-slate-800/50 transition">3. Operations</a>
+                <a href="#organization" class="block p-3 rounded-lg sidebar-item text-slate-400 hover:bg-slate-800/50 transition">4. Organizing Content</a>
+                <a href="#responsibilities" class="block p-3 rounded-lg sidebar-item text-slate-400 hover:bg-slate-800/50 transition">5. Responsibilities</a>
+            </div>
+        </aside>
+
+        <div class="lg:col-span-3 space-y-16 sm:space-y-24">
+            <section id="intro" class="space-y-4 sm:space-y-6">
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight">
+                    Classes and Their <span class="text-blue-500">Structure</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-slate-400 max-w-2xl leading-relaxed">
+                    UML Class Diagrams define the fundamental structure of a system. A class acts as a template or blueprint from which individual objects are created.
+                </p>
+            </section>
+
+            <section id="names" class="reveal space-y-6 sm:space-y-8">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <span class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-900/30 text-blue-400 font-bold text-sm border border-blue-800/50">1</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Names, Attributes & Ops</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    <div class="space-y-3 sm:space-y-4">
+                        <div class="p-5 sm:p-6 bg-slate-800/40 rounded-xl border border-slate-700">
+                            <h3 class="font-bold text-base sm:text-lg mb-1 text-blue-400 uppercase text-xs tracking-wider">Class Name</h3>
+                            <p class="text-slate-400 text-sm">A class name should always be a capitalized noun. It identifies the object template and is placed in the top compartment.</p>
+                        </div>
+                        <div class="p-5 sm:p-6 bg-slate-800/40 rounded-xl border border-slate-700">
+                            <h3 class="font-bold text-base sm:text-lg mb-1 text-emerald-400 uppercase text-xs tracking-wider">Attributes</h3>
+                            <p class="text-slate-400 text-sm">Attributes represent the state or properties of an object. Format: <code>visibility name: type = default</code></p>
+                        </div>
+                        <div class="p-5 sm:p-6 bg-slate-800/40 rounded-xl border border-slate-700">
+                            <h3 class="font-bold text-base sm:text-lg mb-1 text-purple-400 uppercase text-xs tracking-wider">Operations</h3>
+                            <p class="text-slate-400 text-sm">Operations represent the behaviors or methods. Format: <code>visibility name(parameters): returnType</code></p>
+                        </div>
+                    </div>
+                    <div class="flex justify-center items-center p-6 sm:p-8 bg-slate-900/60 rounded-2xl border-2 border-dashed border-slate-700 overflow-x-auto">
+                        <div class="uml-box rounded-md overflow-hidden bg-slate-800 shrink-0 border-slate-600">
+                            <div class="uml-header !bg-slate-700 !border-slate-600">BankAccount</div>
+                            <div class="uml-section font-mono !border-slate-700 text-emerald-400/90">
+                                - accountNumber: String<br>
+                                - balance: Double = 0.0
+                            </div>
+                            <div class="uml-section font-mono text-purple-400/90">
+                                + deposit(amount: Double)<br>
+                                + withdraw(amount: Double): Boolean<br>
+                                + getBalance(): Double
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="organization" class="reveal space-y-6 sm:space-y-8">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <span class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-900/30 text-blue-400 font-bold text-sm border border-blue-800/50">2</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Organizing Structure</h2>
+                </div>
+                <div class="bg-slate-800/30 rounded-2xl p-6 sm:p-8 border border-slate-700">
+                    <h3 class="text-lg font-bold mb-6 text-slate-200">Visibility Modifiers</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div class="p-3 rounded-xl bg-red-950/20 border border-red-900/30 text-red-400">- Private</div>
+                        <div class="p-3 rounded-xl bg-emerald-950/20 border border-emerald-900/30 text-emerald-400">+ Public</div>
+                        <div class="p-3 rounded-xl bg-yellow-950/20 border border-yellow-900/30 text-yellow-400"># Protected</div>
+                        <div class="p-3 rounded-xl bg-blue-950/20 border border-blue-900/30 text-blue-400">~ Package</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="responsibilities" class="reveal space-y-6 sm:space-y-8 pb-12 sm:pb-20">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <span class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-blue-900/30 text-blue-400 font-bold text-sm border border-blue-800/50">3</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white">Defining Responsibilities</h2>
+                </div>
+                <div class="bg-slate-900/80 rounded-3xl p-6 sm:p-10 border border-slate-700 shadow-2xl relative overflow-hidden">
+                    <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-bold text-blue-400">Class Responsibilities</h3>
+                            <p class="text-slate-400">A responsibility is a contract or obligation that a class fulfills.</p>
+                            <ul class="text-sm text-slate-300 space-y-2">
+                                <li><i class="fas fa-check text-emerald-500 mr-2"></i> Single Responsibility Principle (SRP)</li>
+                                <li><i class="fas fa-check text-emerald-500 mr-2"></i> Encapsulation of Data</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-800/50 p-5 rounded-2xl border border-slate-700">
+                            <div class="uml-box !bg-slate-900 !border-slate-700 w-full">
+                                <div class="uml-header">OrderManager</div>
+                                <div class="uml-section opacity-40 text-[10px]">...</div>
+                                <div class="uml-section !border-slate-800">
+                                    <p class="text-blue-400 font-bold text-[10px] mb-1">Responsibilities</p>
+                                    <p class="text-[10px] text-slate-400">- Validate orders<br>- Coordinate shipping</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 border-t border-slate-800 py-10 px-4 text-center">
+        <p class="text-slate-500 text-xs">&copy; 2026 Object Modeling Education. Prepared for Professor Amit Raval.</p>
+    </footer>
+
+    <script>
+        // Security Logic (Inspect Element Bandh Karne Ke Liye)
+        
+        const showToast = () => {
+            const toast = document.getElementById('security-toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        };
+
+        // Disable Right Click
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            showToast();
+        });
+
+        // Disable Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            // F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+            if (
+                e.key === 'F12' || 
+                (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+                (e.ctrlKey && e.key === 'u')
+            ) {
+                e.preventDefault();
+                showToast();
+                return false;
+            }
+        });
+
+        // UI Logic
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+            
+            const reveals = document.querySelectorAll(".reveal");
+            for (let i = 0; i < reveals.length; i++) {
+                let windowHeight = window.innerHeight;
+                let elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        };
+
+        const sections = document.querySelectorAll('section');
+        const navItems = document.querySelectorAll('.sidebar-item');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= (sectionTop - 150)) { current = section.getAttribute('id'); }
+            });
+            navItems.forEach(item => {
+                item.classList.remove('bg-blue-900/20', 'text-blue-400', 'border-l-4', 'border-blue-500');
+                if (item.getAttribute('href').includes(current)) {
+                    item.classList.add('bg-blue-900/20', 'text-blue-400', 'border-l-4', 'border-blue-500');
+                }
+            });
+        });
+        window.addEventListener('load', () => { document.querySelector(".reveal")?.classList.add("active"); });
+    </script>
+</body>
+</html>
